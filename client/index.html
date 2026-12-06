@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hydra</title>
+  <link rel="stylesheet" href="css/hydra.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <linearGradient id="hy-gradient" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#6fbcff"/>
+        <stop offset="1" stop-color="#ffffff"/>
+      </linearGradient>
+      <filter id="whip-x" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur class="whip-blur" data-axis="x" stdDeviation="0 0"/></filter>
+      <filter id="whip-y" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur class="whip-blur" data-axis="y" stdDeviation="0 0"/></filter>
+    </defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-animate" viewBox="0 0 24 24"><circle cx="16" cy="12" r="4.5"/><path d="M3 12h6M5 7.5h4M5 16.5h4"/></symbol>
+    <symbol id="i-transition" viewBox="0 0 24 24"><rect x="3.5" y="5" width="10" height="14" rx="2"/><path d="M17 5h1.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H17"/></symbol>
+    <symbol id="i-curves" viewBox="0 0 24 24"><path d="M3.5 20C10 20 11 4 20.5 4"/><circle cx="3.5" cy="20" r="1.4"/><circle cx="20.5" cy="4" r="1.4"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></symbol>
+    <symbol id="i-rig" viewBox="0 0 24 24"><path d="M8.5 4.5c-2 0-2.5 1-2.5 3v2c0 1.3-.7 2.5-2 2.5 1.3 0 2 1.2 2 2.5v2c0 2 .5 3 2.5 3M15.5 4.5c2 0 2.5 1 2.5 3v2c0 1.3.7 2.5 2 2.5-1.3 0-2 1.2-2 2.5v2c0 2-.5 3-2.5 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-al-left" viewBox="0 0 24 24"><path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/></symbol>
+    <symbol id="i-al-hcenter" viewBox="0 0 24 24"><path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/></symbol>
+    <symbol id="i-al-right" viewBox="0 0 24 24"><path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/></symbol>
+    <symbol id="i-al-top" viewBox="0 0 24 24"><path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/></symbol>
+    <symbol id="i-al-vcenter" viewBox="0 0 24 24"><path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/></symbol>
+    <symbol id="i-al-bottom" viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/></symbol>
+    <symbol id="i-dist-h" viewBox="0 0 24 24"><path d="M3 4v16M21 4v16"/><rect x="9.5" y="7" width="5" height="10" rx="1"/></symbol>
+    <symbol id="i-dist-v" viewBox="0 0 24 24"><path d="M4 3h16M4 21h16"/><rect x="7" y="9.5" width="10" height="5" rx="1"/></symbol>
+    <symbol id="i-shapes" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><rect x="10.5" y="10.5" width="10" height="10" rx="2.5"/></symbol>
+    <symbol id="s-rect" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1"/></symbol>
+    <symbol id="s-rounded" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="4"/></symbol>
+    <symbol id="s-pill" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/></symbol>
+    <symbol id="s-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="s-triangle" viewBox="0 0 24 24"><path d="M12 4.5l8 14.5H4z"/></symbol>
+    <symbol id="s-hexagon" viewBox="0 0 24 24"><path d="M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5z"/></symbol>
+    <symbol id="s-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+    <symbol id="s-blob" viewBox="0 0 24 24"><path d="M12 3.8c2.5 0 3.5 2 5.4 2.9 2 1 3.2 2.6 2.4 4.9-.6 1.7.3 3.3-.7 5-1.2 2-3.6 1.9-5.2 3.3-1.4 1.2-3.8 1.3-5.2 0-1.6-1.5-4-1.5-4.9-3.7-.8-1.9.4-3.3-.2-5-.7-2.2.6-3.9 2.5-4.7 2-.8 3.5-2.7 5.9-2.7z"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" fill="none">
+        <g stroke="url(#hy-gradient)" stroke-width="2.6" stroke-linecap="round">
+          <path d="M16 29V9"/>
+          <path d="M16 23c-4.5 0-8-3.4-8-9V11"/>
+          <path d="M16 23c4.5 0 8-3.4 8-9V11"/>
+        </g>
+        <g fill="url(#hy-gradient)">
+          <path d="M16 3.2l3.2 4.6H12.8z"/>
+          <path d="M8 5.2l3.2 4.6H4.8z"/>
+          <path d="M24 5.2l3.2 4.6h-6.4z"/>
+        </g>
+      </svg>
+      <div class="brand-text">
+        <strong>Hydra</strong>
+        <small>by Fontaine</small>
+      </div>
+    </div>
+    <label class="search">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </label>
+    <span id="link" class="link" title="Preview mode"></span>
+  </header>
+
+  <nav class="tabs">
+    <span class="glider"></span>
+    <button data-tab="animate" title="Animate (1)"><svg class="icon"><use href="#i-animate"/></svg><span>Animate</span></button>
+    <button data-tab="transitions" title="Transitions (2)"><svg class="icon"><use href="#i-transition"/></svg><span>Trans</span></button>
+    <button data-tab="curves" title="Curves (3)"><svg class="icon"><use href="#i-curves"/></svg><span>Curves</span></button>
+    <button data-tab="layout" title="Layout (4)"><svg class="icon"><use href="#i-layout"/></svg><span>Layout</span></button>
+    <button data-tab="shapes" title="Shapes (5)"><svg class="icon"><use href="#i-shapes"/></svg><span>Shapes</span></button>
+    <button data-tab="effects" title="Effects (6)"><svg class="icon"><use href="#i-fx"/></svg><span>Effects</span></button>
+    <button data-tab="text" title="Text (7)"><svg class="icon"><use href="#i-text"/></svg><span>Text</span></button>
+    <button data-tab="rig" title="Expressions (8)"><svg class="icon"><use href="#i-rig"/></svg><span>Rig</span></button>
+  </nav>
+
+  <div id="pins" class="pins" hidden></div>
+
+  <main>
+    <section class="pane" data-pane="animate" data-title="Animate">
+      <div class="card shared" data-scope="animate">
+        <div class="row">
+          <div class="seg" data-arg="mode"><button data-value="in" class="on">In</button><button data-value="out">Out</button><button data-value="both">Both</button></div>
+          <div class="seg" data-arg="from" title="Start at the layer's in/out point or at the playhead"><button data-value="layer" class="on">Layer</button><button data-value="playhead">Playhead</button></div>
+        </div>
+        <div class="row">
+          <span class="label">From</span>
+          <div class="seg icons" data-arg="direction">
+            <button data-value="left" class="on" title="Left"><svg class="icon"><use href="#i-right"/></svg></button>
+            <button data-value="right" title="Right"><svg class="icon"><use href="#i-left"/></svg></button>
+            <button data-value="up" title="Top"><svg class="icon"><use href="#i-down"/></svg></button>
+            <button data-value="down" title="Bottom"><svg class="icon"><use href="#i-up"/></svg></button>
+          </div>
+        </div>
+        <label class="field"><span>Distance</span><input type="range" min="10" max="1200" step="10" value="200" data-arg="distance" data-unit=" px"><output></output></label>
+        <label class="field"><span>Stagger</span><input type="range" min="0" max="30" value="0" data-arg="stagger" data-unit=" f"><output></output></label>
+      </div>
+
+      <div class="card">
+        <header><h2>Essentials</h2><small>Uses duration &amp; curve below</small></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="animate" data-args='{"preset":"fade"}' data-label="Fade"><i class="demo"></i><span>Fade</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"rise"}' data-label="Rise"><i class="demo"></i><span>Rise</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"slide"}' data-label="Slide"><i class="demo"></i><span>Slide</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"pop"}' data-label="Pop"><i class="demo"></i><span>Pop</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"grow"}' data-label="Grow"><i class="demo"></i><span>Grow</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"zoom"}' data-label="Zoom"><i class="demo"></i><span>Zoom</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"settle"}' data-label="Settle"><i class="demo"></i><span>Settle</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"blur"}' data-label="Blur"><i class="demo"></i><span>Blur</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Dynamic</h2><small>Overshoot, bounce &amp; spring keys</small></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="animate" data-args='{"preset":"snap"}' data-label="Snap" data-keywords="overshoot"><i class="demo"></i><span>Snap</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"elastic"}' data-label="Elastic" data-keywords="spring scale"><i class="demo"></i><span>Elastic</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"bounce"}' data-label="Bounce" data-keywords="ball drop"><i class="demo"></i><span>Bounce</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"spring"}' data-label="Spring" data-keywords="elastic slide"><i class="demo"></i><span>Spring</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"drop"}' data-label="Drop"><i class="demo"></i><span>Drop</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"wobble"}' data-label="Wobble" data-keywords="rotate elastic"><i class="demo"></i><span>Wobble</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"swing"}' data-label="Swing"><i class="demo"></i><span>Swing</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"spin"}' data-label="Spin"><i class="demo"></i><span>Spin</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Dimensional</h2></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="animate" data-args='{"preset":"flip"}' data-label="Flip" data-keywords="3d rotate y"><i class="demo"></i><span>Flip</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"unfold"}' data-label="Unfold" data-keywords="scale x stretch"><i class="demo"></i><span>Unfold</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"draw"}' data-label="Draw on" data-keywords="trim paths stroke shape write"><i class="demo"></i><span>Draw on</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="transitions" data-title="Transitions">
+      <div class="card shared" data-scope="transitions">
+        <div class="row">
+          <div class="seg" data-arg="mode"><button data-value="in" class="on">In</button><button data-value="out">Out</button><button data-value="both">Both</button></div>
+          <div class="seg icons" data-arg="direction">
+            <button data-value="left" class="on" title="From left"><svg class="icon"><use href="#i-right"/></svg></button>
+            <button data-value="right" title="From right"><svg class="icon"><use href="#i-left"/></svg></button>
+            <button data-value="up" title="From top"><svg class="icon"><use href="#i-down"/></svg></button>
+            <button data-value="down" title="From bottom"><svg class="icon"><use href="#i-up"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>On layer edges</h2><small>At in / out points</small></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="animate" data-args='{"preset":"fade","from":"layer"}' data-label="Fade transition"><i class="demo"></i><span>Fade</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"push","from":"layer"}' data-label="Push"><i class="demo"></i><span>Push</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"whip","from":"layer"}' data-label="Whip" data-keywords="swipe directional blur"><i class="demo"></i><span>Whip</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"slide","from":"layer","distance":300}' data-label="Slide transition"><i class="demo"></i><span>Slide</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"spring","from":"layer","distance":400}' data-label="Spring transition"><i class="demo"></i><span>Spring</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"zoom","from":"layer"}' data-label="Zoom transition"><i class="demo"></i><span>Zoom</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"settle","from":"layer"}' data-label="Scale transition"><i class="demo"></i><span>Scale</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"blur","from":"layer"}' data-label="Blur transition"><i class="demo"></i><span>Blur</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"spin","from":"layer"}' data-label="Spin transition"><i class="demo"></i><span>Spin</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"wipe","from":"layer"}' data-label="Wipe" data-keywords="linear wipe reveal"><i class="demo"></i><span>Wipe</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"clock","from":"layer"}' data-label="Clock wipe" data-keywords="radial wipe"><i class="demo"></i><span>Clock</span></button>
+          <button class="tile" data-cmd="animate" data-args='{"preset":"glitch","from":"layer","distance":200}' data-label="Glitch transition"><i class="demo"></i><span>Glitch</span></button>
+        </div>
+      </div>
+
+      <div class="card" data-scope="transitions.sequence">
+        <header><h2>Sequence</h2><small>Lines up layers in pick order</small></header>
+        <label class="field"><span>Overlap</span><input type="range" min="0" max="60" value="8" data-arg="overlap" data-unit=" f"><output></output></label>
+        <div class="row">
+          <select data-arg="preset">
+            <option value="fade">Crossfade</option>
+            <option value="push">Push</option>
+            <option value="whip">Whip</option>
+            <option value="slide">Slide</option>
+            <option value="zoom">Zoom</option>
+            <option value="blur">Blur</option>
+            <option value="wipe">Wipe</option>
+            <option value="none">Cut</option>
+          </select>
+          <button class="btn primary grow" data-cmd="sequence" data-label="Sequence layers" data-keywords="crossfade chain">Sequence layers</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="curves" data-title="Curves">
+      <div class="card" data-scope="curves.editor">
+        <header><h2>Curve editor</h2><small>Drag handles in any direction</small></header>
+        <svg id="curve" class="curve" viewBox="0 0 220 170">
+          <path class="grid" d="M20 125H200M20 45H200M20 45V125M200 45V125"/>
+          <path class="grid faint" d="M20 85H200M110 45V125"/>
+          <line class="handle-line" id="h1-line"/>
+          <line class="handle-line" id="h2-line"/>
+          <path class="curve-path" id="curve-path"/>
+          <circle class="handle" id="h1" r="5.5"/>
+          <circle class="handle" id="h2" r="5.5"/>
+        </svg>
+        <div class="preview" title="Motion preview"><i id="preview-dot"></i></div>
+        <label class="field"><span>Leave</span><input type="range" min="1" max="100" value="33" data-arg="easeOut" data-unit="%"><output></output></label>
+        <label class="field"><span>Arrive</span><input type="range" min="1" max="100" value="33" data-arg="easeIn" data-unit="%"><output></output></label>
+        <label class="field"><span>Out height</span><input type="range" min="-50" max="150" value="0" data-arg="easeOutY" data-unit="%"><output></output></label>
+        <label class="field"><span>In height</span><input type="range" min="-50" max="150" value="100" data-arg="easeInY" data-unit="%"><output></output></label>
+        <div class="row">
+          <button class="btn primary grow" data-cmd="keys.ease" data-args='{"ease":"custom","side":"both"}' data-label="Apply curve" data-keywords="ease influence keyframes">Apply to keys</button>
+          <button class="btn" data-cmd="keys.ease" data-args='{"ease":"custom","side":"in"}' data-label="Curve in only">In</button>
+          <button class="btn" data-cmd="keys.ease" data-args='{"ease":"custom","side":"out"}' data-label="Curve out only">Out</button>
+        </div>
+        <div class="row">
+          <input type="text" id="curve-name" class="grow" placeholder="Name this curve" spellcheck="false">
+          <button class="btn" data-action="save-curve">Save</button>
+          <button class="btn ghost" data-action="ease-default" title="Use this curve for every Hydra preset">Set default</button>
+        </div>
+      </div>
+
+      <div class="card" id="mine-card" hidden>
+        <header><h2>My curves</h2><small>Click to apply</small></header>
+        <div id="my-curves" class="curve-grid"></div>
+      </div>
+
+      <div class="card">
+        <header><h2>Curve presets</h2><small>Click to apply to selected keys</small></header>
+        <div id="curve-library" class="curve-library"></div>
+      </div>
+
+      <div class="card" data-scope="curves.shape">
+        <header><h2>Motion curves</h2><small>Rebuilds keys between first &amp; last</small></header>
+        <label class="field"><span>Strength</span><input type="range" min="10" max="250" step="5" value="100" data-arg="strength" data-unit="%"><output></output></label>
+        <div class="tiles">
+          <button class="tile" data-cmd="keys.shape" data-args='{"shape":"overshoot"}' data-label="Overshoot keys" data-keywords="back curve"><i class="demo"></i><span>Overshoot</span></button>
+          <button class="tile" data-cmd="keys.shape" data-args='{"shape":"elastic"}' data-label="Elastic keys" data-keywords="spring curve"><i class="demo"></i><span>Elastic</span></button>
+          <button class="tile" data-cmd="keys.shape" data-args='{"shape":"bounce"}' data-label="Bounce keys" data-keywords="ball curve"><i class="demo"></i><span>Bounce</span></button>
+          <button class="tile" data-cmd="keys.shape" data-args='{"shape":"anticipate"}' data-label="Anticipate keys" data-keywords="wind up curve"><i class="demo"></i><span>Anticipate</span></button>
+          <button class="tile" data-cmd="keys.shape" data-args='{"shape":"settle"}' data-label="Settle keys" data-keywords="soft overshoot curve"><i class="demo"></i><span>Settle</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Interpolation</h2></header>
+        <div class="actions">
+          <button data-cmd="keys.interp" data-args='{"type":"linear"}' data-label="Linear keys">Linear</button>
+          <button data-cmd="keys.interp" data-args='{"type":"hold"}' data-label="Hold keys">Hold</button>
+          <button data-cmd="keys.interp" data-args='{"type":"auto"}' data-label="Auto bezier">Auto Bezier</button>
+          <button data-cmd="keys.interp" data-args='{"type":"rove"}' data-label="Rove across time" data-keywords="roving">Rove</button>
+        </div>
+      </div>
+
+      <div class="card" data-scope="keys.timing">
+        <header><h2>Timing</h2><small>Selected keyframes</small></header>
+        <div class="row">
+          <label class="number"><span>Step</span><input type="number" min="1" max="300" value="2" data-arg="step"><em>f</em></label>
+          <div class="pair">
+            <button class="btn icon-btn" data-cmd="keys.nudge" data-args='{"sign":-1}' data-label="Nudge keys back" title="Nudge back"><svg class="icon"><use href="#i-left"/></svg></button>
+            <button class="btn icon-btn" data-cmd="keys.nudge" data-args='{"sign":1}' data-label="Nudge keys forward" title="Nudge forward"><svg class="icon"><use href="#i-right"/></svg></button>
+          </div>
+          <button class="btn grow" data-cmd="keys.stagger" data-label="Stagger keys by layer" title="Offset each layer's keys by Step">Stagger</button>
+        </div>
+        <div class="actions">
+          <button data-cmd="keys.playhead" data-label="Keys to playhead">To playhead</button>
+          <button data-cmd="keys.reverse" data-label="Reverse keyframes" data-keywords="time reverse mirror">Reverse</button>
+        </div>
+        <label class="field"><span>Stretch</span><input type="range" min="25" max="400" step="5" value="150" data-arg="percent" data-unit="%"><output></output></label>
+        <button class="btn wide" data-cmd="keys.stretch" data-label="Stretch keyframes" data-keywords="scale time speed">Stretch timing</button>
+      </div>
+
+      <div class="card">
+        <header><h2>Key at playhead</h2></header>
+        <div class="chips">
+          <button data-cmd="keys.add" data-args='{"prop":"position"}' data-label="Key position">Position</button>
+          <button data-cmd="keys.add" data-args='{"prop":"scale"}' data-label="Key scale">Scale</button>
+          <button data-cmd="keys.add" data-args='{"prop":"rotation"}' data-label="Key rotation">Rotation</button>
+          <button data-cmd="keys.add" data-args='{"prop":"opacity"}' data-label="Key opacity">Opacity</button>
+          <button data-cmd="keys.add" data-args='{"prop":"all"}' data-label="Key all transforms">All</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="layout" data-title="Layout">
+      <div class="card">
+        <header><h2>Anchor point</h2><small>Layer stays in place</small></header>
+        <div class="anchor-row">
+          <div class="anchor-grid">
+            <button data-cmd="layout.anchor" data-args='{"x":0,"y":0}' data-label="Anchor top left"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":0.5,"y":0}' data-label="Anchor top"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":1,"y":0}' data-label="Anchor top right"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":0,"y":0.5}' data-label="Anchor left"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":0.5,"y":0.5}' data-label="Anchor center"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":1,"y":0.5}' data-label="Anchor right"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":0,"y":1}' data-label="Anchor bottom left"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":0.5,"y":1}' data-label="Anchor bottom"></button>
+            <button data-cmd="layout.anchor" data-args='{"x":1,"y":1}' data-label="Anchor bottom right"></button>
+          </div>
+          <div class="stack">
+            <button class="btn" data-cmd="layout.align" data-args='{"edge":"center","to":"comp"}' data-label="Center in comp">Center in comp</button>
+            <button class="btn" data-cmd="layout.fit" data-args='{"mode":"contain"}' data-label="Fit to comp" data-keywords="scale contain">Fit to comp</button>
+            <button class="btn" data-cmd="layout.fit" data-args='{"mode":"cover"}' data-label="Fill comp" data-keywords="scale cover">Fill comp</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-scope="layout.align">
+        <header><h2>Align</h2><div class="seg small" data-arg="to"><button data-value="comp" class="on">Comp</button><button data-value="selection">Selection</button></div></header>
+        <div class="icon-row">
+          <button data-cmd="layout.align" data-args='{"edge":"left"}' data-label="Align left" title="Left"><svg class="icon"><use href="#i-al-left"/></svg></button>
+          <button data-cmd="layout.align" data-args='{"edge":"hcenter"}' data-label="Align horizontal center" title="Horizontal center"><svg class="icon"><use href="#i-al-hcenter"/></svg></button>
+          <button data-cmd="layout.align" data-args='{"edge":"right"}' data-label="Align right" title="Right"><svg class="icon"><use href="#i-al-right"/></svg></button>
+          <button data-cmd="layout.align" data-args='{"edge":"top"}' data-label="Align top" title="Top"><svg class="icon"><use href="#i-al-top"/></svg></button>
+          <button data-cmd="layout.align" data-args='{"edge":"vcenter"}' data-label="Align vertical center" title="Vertical center"><svg class="icon"><use href="#i-al-vcenter"/></svg></button>
+          <button data-cmd="layout.align" data-args='{"edge":"bottom"}' data-label="Align bottom" title="Bottom"><svg class="icon"><use href="#i-al-bottom"/></svg></button>
+          <span class="divider"></span>
+          <button data-cmd="layout.distribute" data-args='{"axis":"x"}' data-label="Distribute horizontally" title="Distribute horizontally"><svg class="icon"><use href="#i-dist-h"/></svg></button>
+          <button data-cmd="layout.distribute" data-args='{"axis":"y"}' data-label="Distribute vertically" title="Distribute vertically"><svg class="icon"><use href="#i-dist-v"/></svg></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Layers</h2></header>
+        <div class="actions">
+          <button data-cmd="layout.null" data-label="Null control" data-keywords="parent controller">Null control</button>
+          <button data-cmd="layout.parent" data-label="Parent to top layer">Parent to top</button>
+          <button data-cmd="layout.split" data-label="Split at playhead" data-keywords="cut">Split at playhead</button>
+          <button data-cmd="layout.precompose" data-label="Precompose each" data-keywords="precomp">Precompose each</button>
+          <button data-cmd="layout.trim" data-args='{"edge":"in"}' data-label="Trim in to playhead">Trim in</button>
+          <button data-cmd="layout.trim" data-args='{"edge":"out"}' data-label="Trim out to playhead">Trim out</button>
+          <button data-cmd="layout.trim" data-args='{"edge":"work"}' data-label="Trim layers to work area">Trim to work area</button>
+          <button data-cmd="layout.reverse" data-label="Reverse layer order" data-keywords="stack flip">Reverse order</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Time</h2><small>Footage &amp; precomps</small></header>
+        <div class="actions three">
+          <button data-cmd="layout.time" data-args='{"mode":"freeze"}' data-label="Freeze frame" data-keywords="time remap hold still">Freeze</button>
+          <button data-cmd="layout.time" data-args='{"mode":"reverse"}' data-label="Reverse playback" data-keywords="time remap backwards">Reverse</button>
+          <button data-cmd="layout.time" data-args='{"mode":"loop"}' data-label="Loop footage" data-keywords="time remap cycle">Loop</button>
+        </div>
+      </div>
+
+      <div class="card" data-scope="layout.offset">
+        <header><h2>Offset in time</h2></header>
+        <div class="row">
+          <div class="seg" data-arg="mode"><button data-value="stagger" class="on">Stagger</button><button data-value="chain">Chain</button></div>
+          <div class="seg" data-arg="order"><button data-value="selection" class="on">Picked</button><button data-value="stack">Stack</button><button data-value="random">Random</button></div>
+        </div>
+        <label class="field"><span>Step</span><input type="range" min="-30" max="60" value="4" data-arg="step" data-unit=" f"><output></output></label>
+        <button class="btn wide" data-cmd="layout.offset" data-label="Offset layers" data-keywords="stagger sequence cascade">Offset layers</button>
+      </div>
+
+      <div class="card" data-scope="layout.create">
+        <header><h2>Create</h2></header>
+        <div class="actions">
+          <button data-cmd="layout.create" data-args='{"kind":"adjustment"}' data-label="New adjustment layer">Adjustment</button>
+          <button data-cmd="layout.create" data-args='{"kind":"null"}' data-label="New null">Null</button>
+          <button data-cmd="layout.create" data-args='{"kind":"shape"}' data-label="New shape layer">Shape</button>
+          <button data-cmd="layout.create" data-args='{"kind":"camera"}' data-label="Camera rig" data-keywords="3d orbit">Camera rig</button>
+        </div>
+        <div class="row">
+          <label class="swatch" title="Solid color"><input type="color" value="#0b1a3a" data-arg="color"></label>
+          <button class="btn grow" data-cmd="layout.create" data-args='{"kind":"solid"}' data-label="New solid">Solid</button>
+          <button class="btn grow" data-cmd="comp.trim" data-label="Trim comp to work area" data-keywords="duration">Trim comp</button>
+        </div>
+      </div>
+
+      <div class="card" data-scope="layout.rename">
+        <header><h2>Rename</h2></header>
+        <div class="inputs">
+          <input type="text" placeholder="Find" data-arg="find" spellcheck="false">
+          <input type="text" placeholder="Replace" data-arg="replace" spellcheck="false">
+          <input type="text" placeholder="Prefix" data-arg="prefix" spellcheck="false">
+          <label class="toggle"><input type="checkbox" data-arg="numbered"><i></i><span>Number</span></label>
+        </div>
+        <button class="btn wide" data-cmd="layout.rename" data-label="Rename layers">Rename selected</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="shapes" data-title="Shapes">
+      <div class="card shared" data-scope="shapes">
+        <label class="field"><span>Width</span><input type="range" min="20" max="1920" step="10" value="600" data-arg="width" data-unit=" px"><output></output></label>
+        <label class="field"><span>Height</span><input type="range" min="20" max="1080" step="10" value="360" data-arg="height" data-unit=" px"><output></output></label>
+        <label class="field"><span>Roundness</span><input type="range" min="0" max="300" step="2" value="48" data-arg="roundness" data-unit=" px"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="shapes.glass">
+        <header><h2>Liquid glass</h2><small>Frosted lens with refraction</small></header>
+        <label class="field"><span>Frost</span><input type="range" min="0" max="80" value="18" data-arg="frost" data-unit=" px"><output></output></label>
+        <label class="field"><span>Refraction</span><input type="range" min="0" max="100" value="40" data-arg="refraction" data-unit="%"><output></output></label>
+        <label class="field"><span>Tint</span><input type="range" min="0" max="60" value="10" data-arg="tintAmount" data-unit="%"><output></output></label>
+        <label class="field"><span>Edge</span><input type="range" min="0" max="8" step="0.5" value="1.5" data-arg="edge" data-unit=" px"><output></output></label>
+        <div class="row">
+          <label class="swatch" title="Tint color"><input type="color" value="#ffffff" data-arg="tint"></label>
+          <label class="toggle"><input type="checkbox" data-arg="shadow" checked><i></i><span>Soft shadow</span></label>
+        </div>
+        <div class="tiles">
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"rounded"}' data-label="Glass rounded rectangle" data-keywords="liquid glass card"><svg class="shape-icon glass"><use href="#s-rounded"/></svg><span>Rounded</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"pill"}' data-label="Glass pill" data-keywords="liquid glass button capsule"><svg class="shape-icon glass"><use href="#s-pill"/></svg><span>Pill</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"circle"}' data-label="Glass circle" data-keywords="liquid glass ellipse bubble"><svg class="shape-icon glass"><use href="#s-circle"/></svg><span>Circle</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"rect"}' data-label="Glass rectangle" data-keywords="liquid glass panel"><svg class="shape-icon glass"><use href="#s-rect"/></svg><span>Rectangle</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"hexagon"}' data-label="Glass hexagon" data-keywords="liquid glass polygon"><svg class="shape-icon glass"><use href="#s-hexagon"/></svg><span>Hexagon</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"triangle"}' data-label="Glass triangle" data-keywords="liquid glass polygon"><svg class="shape-icon glass"><use href="#s-triangle"/></svg><span>Triangle</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"star"}' data-label="Glass star" data-keywords="liquid glass"><svg class="shape-icon glass"><use href="#s-star"/></svg><span>Star</span></button>
+          <button class="tile" data-cmd="shape.glass" data-args='{"kind":"blob"}' data-label="Glass blob" data-keywords="liquid glass organic drop"><svg class="shape-icon glass"><use href="#s-blob"/></svg><span>Blob</span></button>
+        </div>
+        <button class="btn primary wide" data-cmd="shape.glass" data-args='{"selected":true}' data-label="Glass on selected shapes" data-keywords="liquid glass convert">Turn selected shapes into glass</button>
+      </div>
+
+      <div class="card" data-scope="shapes.add">
+        <header><h2>Shapes</h2><small>Centered in the comp</small></header>
+        <div class="row">
+          <label class="swatch" title="Shape color"><input type="color" value="#3f8cff" data-arg="color"></label>
+          <label class="toggle"><input type="checkbox" data-arg="outline"><i></i><span>Outline only</span></label>
+        </div>
+        <div class="tiles">
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"rounded"}' data-label="Rounded rectangle"><svg class="shape-icon solid"><use href="#s-rounded"/></svg><span>Rounded</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"pill"}' data-label="Pill shape" data-keywords="capsule button"><svg class="shape-icon solid"><use href="#s-pill"/></svg><span>Pill</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"circle"}' data-label="Circle shape" data-keywords="ellipse"><svg class="shape-icon solid"><use href="#s-circle"/></svg><span>Circle</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"rect"}' data-label="Rectangle shape" data-keywords="square box"><svg class="shape-icon solid"><use href="#s-rect"/></svg><span>Rectangle</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"hexagon"}' data-label="Hexagon shape" data-keywords="polygon"><svg class="shape-icon solid"><use href="#s-hexagon"/></svg><span>Hexagon</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"triangle"}' data-label="Triangle shape" data-keywords="polygon"><svg class="shape-icon solid"><use href="#s-triangle"/></svg><span>Triangle</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"star"}' data-label="Star shape"><svg class="shape-icon solid"><use href="#s-star"/></svg><span>Star</span></button>
+          <button class="tile" data-cmd="shape.add" data-args='{"kind":"blob"}' data-label="Blob shape" data-keywords="organic"><svg class="shape-icon solid"><use href="#s-blob"/></svg><span>Blob</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="effects" data-title="Effects">
+      <div class="card" data-scope="effects.looks">
+        <header><h2>Looks</h2><small>One click setups</small></header>
+        <label class="field"><span>Amount</span><input type="range" min="0" max="100" value="60" data-arg="amount" data-unit="%"><output></output></label>
+        <div class="tiles">
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"vignette"}' data-label="Vignette"><i class="glyph g-vignette"></i><span>Vignette</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"grain"}' data-label="Film grain" data-keywords="noise"><i class="glyph g-grain"></i><span>Grain</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"rgb"}' data-label="RGB split" data-keywords="chromatic aberration"><i class="glyph g-rgb"></i><span>RGB Split</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"glitch"}' data-label="Glitch layer"><i class="glyph g-glitch"></i><span>Glitch</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"shake"}' data-label="Camera shake" data-keywords="handheld wiggle"><i class="glyph g-shake"></i><span>Shake</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"glow"}' data-label="Glow" data-keywords="bloom"><i class="glyph g-glow"></i><span>Glow</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"shadow"}' data-label="Soft shadow" data-keywords="drop shadow"><i class="glyph g-shadow"></i><span>Shadow</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"leak"}' data-label="Light leak" data-keywords="flare fractal"><i class="glyph g-leak"></i><span>Light Leak</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"duotone"}' data-label="Duotone" data-keywords="tint two color"><i class="glyph g-duo"></i><span>Duotone</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"cinematic"}' data-label="Cinematic grade" data-keywords="teal orange color grade"><i class="glyph g-cine"></i><span>Cinematic</span></button>
+          <button class="tile" data-cmd="fx.look" data-args='{"look":"motionBlur"}' data-label="Toggle motion blur"><i class="glyph g-blur"></i><span>Motion Blur</span></button>
+        </div>
+        <div class="row">
+          <select data-arg="ratio" title="Letterbox ratio">
+            <option value="2.39">2.39 : 1</option>
+            <option value="2.35">2.35 : 1</option>
+            <option value="2">2 : 1</option>
+            <option value="1.85">1.85 : 1</option>
+          </select>
+          <button class="btn grow" data-cmd="fx.look" data-args='{"look":"letterbox"}' data-label="Letterbox" data-keywords="cinematic bars">Letterbox</button>
+        </div>
+        <div class="row">
+          <label class="swatch" title="Color A"><input type="color" value="#6cc9ff" data-arg="colorA"></label>
+          <label class="swatch" title="Color B"><input type="color" value="#06122b" data-arg="colorB"></label>
+          <div class="seg" data-arg="shape"><button data-value="linear" class="on">Linear</button><button data-value="radial">Radial</button></div>
+          <button class="btn grow" data-cmd="fx.look" data-args='{"look":"gradient"}' data-label="Gradient background" data-keywords="ramp bg">Gradient</button>
+        </div>
+      </div>
+
+      <div class="card" data-scope="effects.apply">
+        <header><h2>Effects</h2><label class="toggle small"><input type="checkbox" data-arg="adjust"><i></i><span>On adjustment</span></label></header>
+        <input type="search" class="filter" id="fx-filter" placeholder="Filter effects" spellcheck="false">
+        <div id="fx-list" class="catalog"></div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="text" data-title="Text">
+      <div class="card shared" data-scope="text">
+        <div class="row">
+          <div class="seg" data-arg="mode"><button data-value="in" class="on">In</button><button data-value="out">Out</button><button data-value="both">Both</button></div>
+          <div class="seg" data-arg="basedOn"><button data-value="chars" class="on">Chars</button><button data-value="words">Words</button><button data-value="lines">Lines</button></div>
+        </div>
+        <div class="row">
+          <div class="seg" data-arg="from"><button data-value="layer" class="on">Layer</button><button data-value="playhead">Playhead</button></div>
+          <label class="toggle"><input type="checkbox" data-arg="random"><i></i><span>Random</span></label>
+          <label class="swatch small" title="Color for Color sweep"><input type="color" value="#6cc9ff" data-arg="color"></label>
+        </div>
+        <label class="field"><span>Spread</span><input type="range" min="5" max="100" value="40" data-arg="spread" data-unit="%"><output></output></label>
+      </div>
+
+      <div class="card">
+        <header><h2>Reveal</h2><small>Range animators · in &amp; out</small></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"typewriter"}' data-label="Typewriter"><i class="demo"></i><span>Typewriter</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"fade"}' data-label="Text fade"><i class="demo"></i><span>Fade</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"rise"}' data-label="Text rise"><i class="demo"></i><span>Rise</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"fall"}' data-label="Text fall"><i class="demo"></i><span>Fall</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"slideLeft"}' data-label="Text slide left"><i class="demo"></i><span>Slide L</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"slideRight"}' data-label="Text slide right"><i class="demo"></i><span>Slide R</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"pop"}' data-label="Text pop"><i class="demo"></i><span>Pop</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"zoom"}' data-label="Text zoom" data-keywords="scale down big"><i class="demo"></i><span>Zoom</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"blur"}' data-label="Text blur"><i class="demo"></i><span>Blur</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"track"}' data-label="Tracking in" data-keywords="letter spacing"><i class="demo"></i><span>Tracking</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"spin"}' data-label="Text spin"><i class="demo"></i><span>Spin</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"skew"}' data-label="Text skew" data-keywords="italic slant"><i class="demo"></i><span>Skew</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"flipX"}' data-label="Text flip X" data-keywords="3d rotate"><i class="demo"></i><span>Flip X</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"flipY"}' data-label="Text flip Y" data-keywords="3d rotate"><i class="demo"></i><span>Flip Y</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"stretch"}' data-label="Text stretch" data-keywords="scale y squash"><i class="demo"></i><span>Stretch</span></button>
+          <button class="tile" data-cmd="text.animate" data-args='{"style":"color"}' data-label="Color sweep" data-keywords="fill highlight"><i class="demo"></i><span>Color</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Loops</h2><small>Continuous per character</small></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"wave"}' data-label="Text wave"><i class="demo"></i><span>Wave</span></button>
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"float"}' data-label="Text float"><i class="demo"></i><span>Float</span></button>
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"pulse"}' data-label="Text pulse"><i class="demo"></i><span>Pulse</span></button>
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"swing"}' data-label="Text swing"><i class="demo"></i><span>Swing</span></button>
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"jitter"}' data-label="Text jitter" data-keywords="wiggle shake"><i class="demo"></i><span>Jitter</span></button>
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"flicker"}' data-label="Text flicker" data-keywords="neon blink"><i class="demo"></i><span>Flicker</span></button>
+          <button class="tile" data-cmd="text.loop" data-args='{"style":"rainbow"}' data-label="Text rainbow" data-keywords="hue color cycle"><i class="demo"></i><span>Rainbow</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Source text</h2><small>Expression driven</small></header>
+        <div class="tiles">
+          <button class="tile" data-cmd="text.source" data-args='{"style":"scramble"}' data-label="Scramble decode" data-keywords="decrypt hacker random letters"><i class="demo"></i><span>Scramble</span></button>
+          <button class="tile" data-cmd="text.source" data-args='{"style":"cursor"}' data-label="Type with cursor" data-keywords="typewriter caret"><i class="demo"></i><span>Cursor type</span></button>
+        </div>
+      </div>
+
+      <div class="card text-fx" data-scope="text.fx">
+        <header><h2>Glow &amp; shadow</h2><small>Effects for text layers</small></header>
+        <label class="field"><span>Strength</span><input type="range" min="0" max="100" value="50" data-arg="amount" data-unit="%"><output></output></label>
+        <div class="row">
+          <label class="swatch" title="Effect color"><input type="color" value="#5cb8ff" data-arg="tone"></label>
+          <span class="label">Color for glow, neon, outline, gradient &amp; color shadow</span>
+        </div>
+        <div class="tiles">
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"glow"}' data-label="Text glow" data-keywords="bloom light"><i class="fx-txt f-glow">Hydra</i><span>Glow</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"neon"}' data-label="Neon text" data-keywords="glow sign"><i class="fx-txt f-neon">Hydra</i><span>Neon</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"shadow"}' data-label="Text drop shadow" data-keywords="depth"><i class="fx-txt f-shadow">Hydra</i><span>Drop shadow</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"soft"}' data-label="Color shadow" data-keywords="soft glow shadow"><i class="fx-txt f-soft">Hydra</i><span>Color shadow</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"outline"}' data-label="Text outline" data-keywords="stroke border"><i class="fx-txt f-outline">Hydra</i><span>Outline</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"bevel"}' data-label="Text bevel" data-keywords="emboss 3d edge"><i class="fx-txt f-bevel">Hydra</i><span>Bevel</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"gradient"}' data-label="Text gradient" data-keywords="color fill ramp"><i class="fx-txt f-gradient">Hydra</i><span>Gradient</span></button>
+          <button class="tile" data-cmd="text.fx" data-args='{"style":"echo"}' data-label="Text echo trail" data-keywords="motion trail ghost"><i class="fx-txt f-echo">Hydra</i><span>Echo trail</span></button>
+        </div>
+      </div>
+
+      <div class="card" data-scope="text.counter">
+        <header><h2>Counter</h2><small>Uses duration &amp; curve</small></header>
+        <div class="inputs">
+          <input type="number" placeholder="From" value="0" data-arg="start">
+          <input type="number" placeholder="To" value="100" data-arg="end">
+          <input type="text" placeholder="Prefix" data-arg="prefix" spellcheck="false">
+          <input type="text" placeholder="Suffix" data-arg="suffix" spellcheck="false">
+          <label class="number"><span>Decimals</span><input type="number" min="0" max="6" value="0" data-arg="decimals"></label>
+          <label class="toggle"><input type="checkbox" data-arg="commas" checked><i></i><span>1,000</span></label>
+        </div>
+        <button class="btn wide" data-cmd="text.counter" data-label="Number counter" data-keywords="count numbers">Create counter</button>
+      </div>
+
+      <div class="card" data-scope="text.box">
+        <header><h2>Background box</h2><small>Follows the text</small></header>
+        <label class="field"><span>Padding</span><input type="range" min="0" max="120" value="24" data-arg="padding" data-unit=" px"><output></output></label>
+        <label class="field"><span>Roundness</span><input type="range" min="0" max="100" value="12" data-arg="roundness" data-unit=" px"><output></output></label>
+        <div class="row">
+          <label class="swatch"><input type="color" value="#3d7bff" data-arg="color"></label>
+          <button class="btn grow" data-cmd="text.box" data-label="Text background box" data-keywords="label lower third">Add box</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <header><h2>Case</h2></header>
+        <div class="chips">
+          <button data-cmd="text.case" data-args='{"mode":"upper"}' data-label="Uppercase">UPPER</button>
+          <button data-cmd="text.case" data-args='{"mode":"lower"}' data-label="Lowercase">lower</button>
+          <button data-cmd="text.case" data-args='{"mode":"title"}' data-label="Title case">Title Case</button>
+          <button data-cmd="text.case" data-args='{"mode":"sentence"}' data-label="Sentence case">Sentence</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="rig" data-title="Rig">
+      <div class="card shared" data-scope="rig">
+        <div class="row">
+          <label class="toggle"><input type="checkbox" data-arg="controls" checked><i></i><span>Add slider controls</span></label>
+        </div>
+        <p class="hint">Applies to selected properties, or to the default shown on each rig.</p>
+      </div>
+
+      <div class="card" data-scope="rig.wiggle">
+        <header><h2>Wiggle <small>Position</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"wiggle"}' data-label="Wiggle">Apply</button></header>
+        <label class="field"><span>Frequency</span><input type="range" min="0.1" max="12" step="0.1" value="2" data-arg="freq" data-unit="/s"><output></output></label>
+        <label class="field"><span>Amount</span><input type="range" min="1" max="300" value="30" data-arg="amount"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.loop">
+        <header><h2>Loop <small>Keyed props</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"loop"}' data-label="Loop">Apply</button></header>
+        <div class="row">
+          <div class="seg" data-arg="loop"><button data-value="cycle" class="on">Cycle</button><button data-value="pingpong">Ping-pong</button><button data-value="offset">Offset</button><button data-value="continue">Continue</button></div>
+        </div>
+        <label class="toggle"><input type="checkbox" data-arg="both"><i></i><span>Loop before first key too</span></label>
+      </div>
+
+      <div class="card" data-scope="rig.inertia">
+        <header><h2>Inertia <small>Keyed props</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"inertia"}' data-label="Inertial bounce" data-keywords="overshoot elastic">Apply</button></header>
+        <label class="field"><span>Bounce</span><input type="range" min="1" max="20" step="0.5" value="5" data-arg="amount"><output></output></label>
+        <label class="field"><span>Frequency</span><input type="range" min="0.5" max="8" step="0.1" value="2.5" data-arg="freq"><output></output></label>
+        <label class="field"><span>Decay</span><input type="range" min="1" max="15" step="0.5" value="6" data-arg="decay"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.orbit">
+        <header><h2>Orbit <small>Position</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"orbit"}' data-label="Orbit" data-keywords="circle rotate around">Apply</button></header>
+        <label class="field"><span>Radius</span><input type="range" min="5" max="800" step="5" value="120" data-arg="radius" data-unit=" px"><output></output></label>
+        <label class="field"><span>Speed</span><input type="range" min="-3" max="3" step="0.05" value="0.5" data-arg="speed" data-unit=" rev/s"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.float">
+        <header><h2>Float <small>Position</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"float"}' data-label="Float" data-keywords="hover bob">Apply</button></header>
+        <label class="field"><span>Height</span><input type="range" min="1" max="200" value="14" data-arg="amount" data-unit=" px"><output></output></label>
+        <label class="field"><span>Rate</span><input type="range" min="0.1" max="4" step="0.05" value="0.6" data-arg="freq" data-unit="/s"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.follow">
+        <header><h2>Follow <small>Layer above</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"follow"}' data-label="Follow layer above" data-keywords="delay trail echo">Apply</button></header>
+        <label class="field"><span>Delay</span><input type="range" min="1" max="60" value="4" data-arg="delay" data-unit=" f"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.spin">
+        <header><h2>Spin <small>Rotation</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"spin"}' data-label="Continuous spin">Apply</button></header>
+        <label class="field"><span>Speed</span><input type="range" min="-720" max="720" step="5" value="90" data-arg="speed" data-unit="°/s"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.pulse">
+        <header><h2>Pulse <small>Scale</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"pulse"}' data-label="Pulse" data-keywords="breathe heartbeat">Apply</button></header>
+        <label class="field"><span>Amount</span><input type="range" min="1" max="50" value="8" data-arg="amount" data-unit="%"><output></output></label>
+        <label class="field"><span>Rate</span><input type="range" min="0.1" max="6" step="0.1" value="1" data-arg="freq" data-unit="/s"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.pendulum">
+        <header><h2>Pendulum <small>Rotation</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"pendulum"}' data-label="Pendulum" data-keywords="swing">Apply</button></header>
+        <label class="field"><span>Angle</span><input type="range" min="1" max="90" value="20" data-arg="amount" data-unit="°"><output></output></label>
+        <label class="field"><span>Rate</span><input type="range" min="0.2" max="4" step="0.1" value="1" data-arg="freq" data-unit="/s"><output></output></label>
+        <label class="field"><span>Decay</span><input type="range" min="0" max="5" step="0.1" value="0.8" data-arg="decay"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.squash">
+        <header><h2>Squash <small>Scale</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"squash"}' data-label="Squash and stretch" data-keywords="jelly jiggle">Apply</button></header>
+        <label class="field"><span>Amount</span><input type="range" min="1" max="50" value="15" data-arg="amount" data-unit="%"><output></output></label>
+        <label class="field"><span>Rate</span><input type="range" min="0.5" max="8" step="0.1" value="3" data-arg="freq" data-unit="/s"><output></output></label>
+        <label class="field"><span>Decay</span><input type="range" min="0.5" max="10" step="0.5" value="4" data-arg="decay"><output></output></label>
+      </div>
+
+      <div class="card" data-scope="rig.flicker">
+        <header><h2>Flicker <small>Opacity</small></h2><button class="btn small primary" data-cmd="rig.apply" data-args='{"kind":"flicker"}' data-label="Flicker" data-keywords="strobe blink">Apply</button></header>
+        <label class="field"><span>Rate</span><input type="range" min="1" max="30" value="12" data-arg="rate" data-unit=" fps"><output></output></label>
+        <label class="field"><span>Floor</span><input type="range" min="0" max="100" value="20" data-arg="floor" data-unit="%"><output></output></label>
+      </div>
+
+      <div class="card">
+        <header><h2>Manage</h2><small>Selected props or whole layers</small></header>
+        <div class="actions three">
+          <button data-cmd="rig.bake" data-label="Bake expressions" data-keywords="convert keyframes">Bake</button>
+          <button data-cmd="rig.toggle" data-label="Toggle expressions">Toggle</button>
+          <button data-cmd="rig.remove" data-label="Remove expressions" data-keywords="clear delete">Remove</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="search" data-title="Search">
+      <div id="results" class="results"></div>
+    </section>
+
+    <p class="credit">Hydra <span>·</span> made by <b>Fontaine</b></p>
+  </main>
+
+  <footer class="timing" data-scope="timing">
+    <div class="stepper" title="Duration in frames (scroll to change)">
+      <button data-step="-1">−</button>
+      <input type="number" min="1" max="600" value="12" data-arg="frames">
+      <button data-step="1">+</button>
+      <em>f</em>
+    </div>
+    <button class="repeat" id="repeat" title="Repeat last action (R)"><svg class="icon"><use href="#i-repeat"/></svg></button>
+    <div class="ease-pick" title="Curve used by presets">
+      <svg class="mini-curve" viewBox="0 0 28 20"><path id="mini-curve"/></svg>
+      <select data-arg="ease">
+        <option value="smooth">Smooth</option>
+        <option value="gentle">Gentle</option>
+        <option value="strong">Strong</option>
+        <option value="decelerate">Decelerate</option>
+        <option value="accelerate">Accelerate</option>
+        <option value="linear">Linear</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"><i></i><span></span></div>
+
+  <script src="js/host.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
